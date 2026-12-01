@@ -15,7 +15,7 @@ async function getAll(req, res) {
         },
         {
           model: Genre,
-          as: "genre",
+          as: "genres",
           through: {
             attributes: [],
           },
@@ -24,7 +24,6 @@ async function getAll(req, res) {
     });
 
     return res.status(200).json(komik);
-    
   } catch (error) {
     return res.status(500).json({
       message: error.message,
@@ -34,16 +33,9 @@ async function getAll(req, res) {
 
 async function create(req, res) {
   try {
-    const { 
-        judul, 
-        sinopsis, 
-        tahun_terbit, 
-        penulis_id, 
-        genre_ids 
-    } = req.body;
+    const { judul, sinopsis, tahun_terbit, penulis_id, genre_ids } = req.body;
 
-    const penulis = await 
-    Penulis.findByPk(penulis_id);
+    const penulis = await Penulis.findByPk(penulis_id);
 
     if (!penulis) {
       return res.status(404).json({
@@ -68,7 +60,7 @@ async function create(req, res) {
         },
       });
 
-      await komik.setGenre(genres);
+      await komik.setGenres(genres);
     }
 
     const result = await Komik.findByPk(komik.id, {
@@ -79,7 +71,7 @@ async function create(req, res) {
         },
         {
           model: Genre,
-          as: "genre",
+          as: "genres",
           through: {
             attributes: [],
           },
@@ -101,7 +93,6 @@ async function create(req, res) {
 async function update(req, res) {
   try {
     const { id } = req.params;
-
     const { judul, sinopsis, tahun_terbit, penulis_id, genre_ids } = req.body;
 
     const komik = await Komik.findByPk(id);
@@ -112,12 +103,18 @@ async function update(req, res) {
       });
     }
 
-    await komik.update({
+    const updateData = {
       judul,
       sinopsis,
       tahun_terbit,
       penulis_id,
-    });
+    };
+
+    if (req.file) {
+      updateData.gambar = req.file.filename;
+    }
+
+    await komik.update(updateData);
 
     if (genre_ids) {
       const genres = await Genre.findAll({
@@ -126,7 +123,7 @@ async function update(req, res) {
         },
       });
 
-      await komik.setGenre(genres);
+      await komik.setGenres(genres);
     }
 
     const result = await Komik.findByPk(id, {
@@ -137,7 +134,7 @@ async function update(req, res) {
         },
         {
           model: Genre,
-          as: "genre",
+          as: "genres",
           through: {
             attributes: [],
           },
